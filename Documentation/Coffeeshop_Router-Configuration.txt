@@ -1,0 +1,97 @@
+! Basic Configuration
+Router>enable
+Router#conf igure terminal
+Router(config)#hostname Coffeeshop_Router
+Coffeeshop_Router(config)#enable secret coffeerouter
+Coffeeshop_Router(config)#service password-encryption 
+Coffeeshop_Router(config)#banner motd # Authorized Access Only! #
+Coffeeshop_Router(config)#line console 0
+Coffeeshop_Router(config-line)#password coffeerouterconsole
+Coffeeshop_Router(config-line)#login 
+Coffeeshop_Router(config-line)#exit
+
+! Interface Configuration
+Coffeeshop_Router(config)#interface gig0/0
+Coffeeshop_Router(config-if)#description to ISP
+Coffeeshop_Router(config-if)#no shutdown
+Coffeeshop_Router(config-if)#exit
+Coffeeshop_Router(config)#interface gig0/1
+Coffeeshop_Router(config-if)#description to coffee shop
+Coffeeshop_Router(config-if)#no shutdown
+Coffeeshop_Router(config-if)#exit
+Coffeeshop_Router(config)#
+
+! ROAS Configuration
+Coffeeshop_Router(config)#interface gig0/1.10
+Coffeeshop_Router(config-subif)#encapsulation dot1Q 10
+Coffeeshop_Router(config-subif)#ip address 192.168.1.65 255.255.255.192
+Coffeeshop_Router(config-subif)#no shutdown
+Coffeeshop_Router(config-subif)#description to vlan 10
+Coffeeshop_Router(config-subif)#exit
+Coffeeshop_Router(config)#interface gig0/1.20
+Coffeeshop_Router(config-subif)#encapsulation dot1Q 20
+Coffeeshop_Router(config-subif)#ip address 192.168.1.129 255.255.255.192
+Coffeeshop_Router(config-subif)#no shutdown
+Coffeeshop_Router(config-subif)#description to vlan 20
+Coffeeshop_Router(config-subif)#exit
+Coffeeshop_Router(config)#interface gig0/1.30
+Coffeeshop_Router(config-subif)#encapsulation dot1Q 30
+Coffeeshop_Router(config-subif)#ip address 192.168.1.193 255.255.255.192
+Coffeeshop_Router(config-subif)#description to vlan 30
+Coffeeshop_Router(config-subif)#exit
+Coffeeshop_Router(config)#interface gig0/1.99
+Coffeeshop_Router(config-subif)#encapsulation dot1Q 99
+Coffeeshop_Router(config-subif)#ip address 192.168.1.1 255.255.255.192
+Coffeeshop_Router(config-subif)#no shutdown
+Coffeeshop_Router(config-subif)#description to vlan 99
+Coffeeshop_Router(config-subif)#exit
+Coffeeshop_Router(config)#
+
+! DHCP Configuration
+Coffeeshop_Router(config)#ip dhcp excluded-address 192.168.1.1 192.168.1.10
+Coffeeshop_Router(config)#ip dhcp excluded-address 192.168.1.65 192.168.1.74
+Coffeeshop_Router(config)#ip dhcp excluded-address 192.168.1.129 192.168.1.138
+Coffeeshop_Router(config)#ip dhcp excluded-address 192.168.1.193 192.168.1.202
+Coffeeshop_Router(config)#ip dhcp pool Manager
+Coffeeshop_Router(dhcp-config)#network 192.168.1.64 255.255.255.192
+Coffeeshop_Router(dhcp-config)#default-router 192.168.1.65
+Coffeeshop_Router(dhcp-config)#dns-server 8.8.8.8
+Coffeeshop_Router(dhcp-config)#exit
+Coffeeshop_Router(config)#ip dhcp pool Cashier
+Coffeeshop_Router(dhcp-config)#network 192.168.1.128 255.255.255.192
+Coffeeshop_Router(dhcp-config)#default-router 192.168.1.129
+Coffeeshop_Router(dhcp-config)#dns-server 8.8.8.8
+Coffeeshop_Router(dhcp-config)#exit
+Coffeeshop_Router(config)#ip dhcp pool Guest_Wifi
+Coffeeshop_Router(dhcp-config)#network 192.168.1.192 255.255.255.192
+Coffeeshop_Router(dhcp-config)#default-router 192.168.1.193
+Coffeeshop_Router(dhcp-config)#dns-server 8.8.8.8
+Coffeeshop_Router(dhcp-config)#exit
+Coffeeshop_Router(config)#ip dhcp pool Network_Admin
+Coffeeshop_Router(dhcp-config)#network 192.168.1.0 255.255.255.192
+Coffeeshop_Router(dhcp-config)#default-router 192.168.1.1
+Coffeeshop_Router(dhcp-config)#dns-server 8.8.8.8
+Coffeeshop_Router(dhcp-config)#exit
+
+! ACL configuration
+Coffeeshop_Router(config)#ip access-list extended Restirections_For_Guests
+Coffeeshop_Router(config-ext-nacl)#deny ip 192.168.1.192 0.0.0.63 192.168.1.0 0.0.0.63 
+Coffeeshop_Router(config-ext-nacl)#deny ip 192.168.1.192 0.0.0.63 192.168.64.0 0.0.0.63 
+Coffeeshop_Router(config-ext-nacl)#deny ip 192.168.1.192 0.0.0.63 192.168.128.0 0.0.0.63 
+Coffeeshop_Router(config-ext-nacl)#permit ip any any
+Coffeeshop_Router(config-ext-nacl)#exit
+Coffeeshop_Router(config)#interface gig0/1.30
+Coffeeshop_Router(config-subif)#ip access-group Restirections_For_Guests in
+Coffeeshop_Router(config-subif)#exit
+
+! SSH Configuration
+Coffeeshop_Router(config)#ip domain-name coffeeshop
+Coffeeshop_Router(config)#usernam admin secret admin
+Coffeeshop_Router(config)#crypto key generate rsa
+How many bits in the modulus [512]: 1024
+Coffeeshop_Router(config)#ip ssh version 2
+Coffeeshop_Router(config)#line vty 0 15
+Coffeeshop_Router(config-line)#transport input ssh 
+Coffeeshop_Router(config-line)#login local 
+Coffeeshop_Router(config-line)#exit
+

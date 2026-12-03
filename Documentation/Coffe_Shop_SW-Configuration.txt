@@ -1,0 +1,70 @@
+! BASIC Configuration
+Switch>enable
+Switch#configure terminal
+Switch(config)#hostname Coffee_Shop_SW
+Coffee_Shop_SW(config)#enable secret coffee123
+Coffee_Shop_SW(config)#service password-encryption 
+Coffee_Shop_SW(config)#banner motd # Authorized Access Only! #
+Coffee_Shop_SW(config)#line console 0
+Coffee_Shop_SW(config-line)#password coffeeconsole
+Coffee_Shop_SW(config-line)#login
+
+!VLAN Configuration
+Coffee_Shop_SW(config)#vlan 10
+Coffee_Shop_SW(config-vlan)#name Manager
+Coffee_Shop_SW(config-vlan)#exit
+Coffee_Shop_SW(config-vlan)#vlan 20
+Coffee_Shop_SW(config-vlan)#name Cashier
+Coffee_Shop_SW(config-vlan)#exit
+Coffee_Shop_SW(config-vlan)#vlan 30
+Coffee_Shop_SW(config-vlan)#name Guest_Wifi
+Coffee_Shop_SW(config-vlan)#exit
+Coffee_Shop_SW(config-vlan)#vlan 99
+Coffee_Shop_SW(config-vlan)#name Network_Admin
+Coffee_Shop_SW(config-vlan)#exit
+
+! Interface Configuration
+Coffee_Shop_SW(config)#interface fa0/2
+Coffee_Shop_SW(config-if)#description to network admin
+Coffee_Shop_SW(config-if)#switchport mode access
+Coffee_Shop_SW(config-if)#switchport access vlan 99
+Coffee_Shop_SW(config-if)#exit
+Coffee_Shop_SW(config)#interface range fa0/6-7
+Coffee_Shop_SW(config-if-range)#description to manager office
+Coffee_Shop_SW(config-if-range)#switchport mode access 
+Coffee_Shop_SW(config-if-range)#switchport access vlan 10
+Coffee_Shop_SW(config-if-range)#exit
+Coffee_Shop_SW(config)#interface range fa0/8-9
+Coffee_Shop_SW(config-if-range)#description to cashier
+Coffee_Shop_SW(config-if-range)#switchport mode access 
+Coffee_Shop_SW(config-if-range)#switchport access vlan 20
+Coffee_Shop_SW(config-if-range)#exit
+Coffee_Shop_SW(config)#interface fa0/12
+Coffee_Shop_SW(config-if)#description to guest free wifi
+Coffee_Shop_SW(config-if)#switchport mode access
+Coffee_Shop_SW(config-if)#switchprt access vlan 30
+Coffee_Shop_SW(config-if)#exit
+Coffee_Shop_SW(config)#interface gig0/1
+Coffee_Shop_SW(config-if)#description to router
+Coffee_Shop_SW(config-if)#switchport trunk encapsulation dot1q 
+Coffee_Shop_SW(config-if)#switchport mode trunk 
+
+! Management Configuration
+Coffee_Shop_SW(config)#interface vlan 99
+Coffee_Shop_SW(config-if)#ip address 192.168.1.2 255.255.255.192
+Coffee_Shop_SW(config-if)#no shutdown 
+Coffee_Shop_SW(config-if)#exit
+Coffee_Shop_SW(config)#ip default-gateway 192.168.1.1
+
+! SSH  Configuration
+Coffee_Shop_SW(config)#ip domain-name cofeeshop
+Coffee_Shop_SW(config)#username admin secret admin
+Coffee_Shop_SW(config)#crypto key generate rsa 
+How many bits in the modulus [512]: 1024
+Coffee_Shop_SW(config)#ip ssh version 2
+Coffee_Shop_SW(config)#line vty 0 15
+Coffee_Shop_SW(config-line)#login local 
+Coffee_Shop_SW(config-line)#transport input ssh 
+Coffee_Shop_SW(config-line)#exec-timeout 5
+Coffee_Shop_SW(config-line)#exit
+
